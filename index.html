@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결 아트월 복구 | 이사 전 아트월 타공 구멍 복구</title>
+<meta name="description" content="벽걸이 TV 타공 구멍, 타일 교체 없이 복구합니다. 미대 출신이 색과 무늬까지 맞춥니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2b2622;
+    --ink-soft: #6b625a;
+    --paper: #faf7f2;
+    --card: #ffffff;
+    --line: #e7e0d6;
+    --accent: #8a5a3b;
+    --accent-dark: #6e4529;
+    --accent-soft: #f3e9df;
+    --ok: #3f7d58;
+    --closed: #b9b1a7;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans KR", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.7;
+    word-break: keep-all;
+  }
+  h1, h2, h3 { font-family: "Noto Serif KR", serif; line-height: 1.35; margin: 0 0 .6em; }
+  h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+  p { margin: 0 0 1em; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 80px 0; }
+  .eyebrow { color: var(--accent); font-weight: 700; font-size: .85rem; letter-spacing: .08em; margin-bottom: .5em; }
+  .muted { color: var(--ink-soft); }
+  .note { font-size: .8rem; color: var(--ink-soft); }
+
+  /* header */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(250, 247, 242, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+  .logo span { color: var(--accent); }
+  nav a { text-decoration: none; margin-left: 22px; font-size: .95rem; color: var(--ink-soft); }
+  nav a:hover { color: var(--ink); }
+  .btn {
+    display: inline-block; border: 0; cursor: pointer; text-decoration: none;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem;
+    padding: 14px 26px; border-radius: 999px; font-family: inherit;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  nav .btn { padding: 8px 18px; font-size: .9rem; margin-left: 22px; color: #fff; }
+  @media (max-width: 760px) { nav a:not(.btn) { display: none; } }
+
+  /* hero */
+  .hero { padding: 72px 0 80px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .lead { font-size: 1.1rem; color: var(--ink-soft); }
+  .hero .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { background: var(--accent-soft); color: var(--accent-dark); font-size: .85rem; padding: 4px 12px; border-radius: 999px; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+
+  /* before / after slider */
+  .ba {
+    position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 18px 40px rgba(60, 40, 20, .15); user-select: none;
+  }
+  .ba .layer { position: absolute; inset: 0; }
+  .ba .layer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ba .after { clip-path: inset(0 0 0 50%); }
+  .ba .tag {
+    position: absolute; top: 12px; padding: 3px 10px; border-radius: 999px;
+    background: rgba(0,0,0,.55); color: #fff; font-size: .78rem; font-weight: 700;
+  }
+  .ba .before .tag { left: 12px; }
+  .ba .after .tag { right: 12px; }
+  .ba .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #fff; transform: translateX(-50%); pointer-events: none; }
+  .ba .handle::after {
+    content: "⟷"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--accent);
+    display: grid; place-items: center; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  }
+  .ba input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .ba-caption { margin-top: 10px; font-size: .78rem; color: var(--ink-soft); text-align: right; }
+
+  /* placeholder marble when no photo yet */
+  .marble {
+    width: 100%; height: 100%;
+    background:
+      linear-gradient(115deg, transparent 38%, rgba(140,128,115,.35) 39%, transparent 41%),
+      linear-gradient(160deg, transparent 58%, rgba(150,135,120,.25) 59%, transparent 61.5%),
+      linear-gradient(95deg, transparent 70%, rgba(120,110,100,.22) 71%, transparent 72.5%),
+      linear-gradient(135deg, #f4f1ec 0%, #e9e4dc 45%, #f6f3ee 100%);
+    position: relative;
+  }
+  .marble::before { /* tile grout lines */
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1px), rgba(170,160,150,.6) calc(50% - 1px), rgba(170,160,150,.6) calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(0deg, transparent calc(50% - 1px), rgba(170,160,150,.6) calc(50% - 1px), rgba(170,160,150,.6) calc(50% + 1px), transparent calc(50% + 1px));
+  }
+  .holes::after { /* TV bracket anchor holes + cable hole */
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 34% 32%, #3a332d 0 5px, #8d8379 6px, transparent 8px),
+      radial-gradient(circle at 66% 32%, #3a332d 0 5px, #8d8379 6px, transparent 8px),
+      radial-gradient(circle at 34% 62%, #3a332d 0 5px, #8d8379 6px, transparent 8px),
+      radial-gradient(circle at 66% 62%, #3a332d 0 5px, #8d8379 6px, transparent 8px),
+      radial-gradient(circle at 50% 84%, #2a2420 0 16px, #7c7268 17px, transparent 20px);
+  }
+
+  /* cards & grids */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .card h3 { font-size: 1.15rem; }
+  .icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .alt { background: #f3eee6; }
+
+  /* compare */
+  .compare .card.win { border: 2px solid var(--accent); }
+  .compare .price { font-size: 1.6rem; font-weight: 700; font-family: "Noto Serif KR", serif; }
+  .compare ul { padding-left: 1.1em; margin: 0; color: var(--ink-soft); }
+
+  /* steps */
+  .steps { counter-reset: step; }
+  .steps .card { position: relative; padding-top: 44px; }
+  .steps .card::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: -16px; left: 22px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+
+  /* price table */
+  .price-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  .price-table th, .price-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--line); }
+  .price-table th { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+  .price-table td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+
+  /* A/S */
+  .as-box ul { margin: 0 0 1em; padding-left: 1.2em; }
+
+  /* faq */
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { margin: 10px 0 0; color: var(--ink-soft); }
+
+  /* booking */
+  .booking .wrap { max-width: 860px; }
+  form .card { margin-bottom: 18px; }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; font-size: .95rem; }
+  label .req { color: #c0392b; }
+  input[type=text], input[type=tel], input[type=date], input[type=number], select, textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+    font: inherit; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  .hint { font-size: .82rem; color: var(--ink-soft); margin-top: 4px; }
+
+  .upload {
+    border: 2px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center;
+    background: #fdfbf8; cursor: pointer;
+  }
+  .upload:hover { border-color: var(--accent); }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .thumbs .t { position: relative; }
+  .thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .thumbs button {
+    position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%;
+    border: 0; background: #333; color: #fff; cursor: pointer; font-size: 12px; line-height: 22px; padding: 0;
+  }
+
+  .estimate {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--accent-soft); border-radius: 10px; padding: 14px 18px; margin-top: 6px;
+  }
+  .estimate { gap: 10px; }
+  .estimate > span { font-size: .9rem; }
+  .estimate strong { white-space: nowrap; font-size: 1.35rem; color: var(--accent-dark); font-family: "Noto Serif KR", serif; }
+
+  .dates { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 10px; -webkit-overflow-scrolling: touch; }
+  .date {
+    flex: none; width: 64px; scroll-snap-align: start; border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; padding: 8px 0; text-align: center; cursor: pointer; font: inherit; color: var(--ink);
+  }
+  .date .w { font-size: .75rem; color: var(--ink-soft); display: block; }
+  .date .d { font-weight: 700; font-size: 1.05rem; display: block; }
+  .date .st { font-size: .7rem; color: var(--ok); display: block; }
+  .date.sun .w { color: #c0392b; } .date.sat .w { color: #2c5aa0; }
+  .date.sel { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .date.sel .w, .date.sel .st { color: #fff; }
+  .date:disabled { background: #f2efea; color: var(--closed); cursor: not-allowed; }
+  .date:disabled .st { color: var(--closed); }
+  .times { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; }
+  .time {
+    padding: 16px 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer;
+    border: 1.5px solid var(--accent); background: #fff; color: var(--accent);
+  }
+  .time small { display: block; font-weight: 400; font-size: .75rem; }
+  .time.sel { background: var(--accent); color: #fff; }
+  .time:disabled { border-color: var(--line); background: #f2efea; color: var(--closed); cursor: not-allowed; }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+  .stepper button { width: 52px; height: 50px; border: 0; background: var(--accent-soft); color: var(--accent-dark); font-size: 1.4rem; cursor: pointer; flex: none; }
+  .stepper input { border: 0 !important; text-align: center; font-weight: 700; font-size: 1.1rem !important; outline: none !important; -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .chosen { margin-top: 12px; font-weight: 700; color: var(--accent-dark); }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-bottom: 10px; }
+  .check input { margin-top: 6px; width: 18px; height: 18px; flex: none; }
+  .error { color: #c0392b; font-size: .9rem; margin-top: 8px; display: none; }
+  .done { display: none; text-align: center; padding: 48px 26px; }
+  .done .icon { font-size: 3rem; }
+
+  /* admin */
+  #admin { display: none; background: #fff; border-top: 4px solid var(--accent); }
+  #admin table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  #admin th, #admin td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+  #admin img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; margin: 0 4px 4px 0; }
+  .admin-actions { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .admin-actions .btn { padding: 8px 16px; font-size: .9rem; }
+
+  footer { padding: 40px 0; border-top: 1px solid var(--line); font-size: .85rem; color: var(--ink-soft); }
+  footer a { color: var(--ink-soft); }
+
+  .float-cta {
+    position: fixed; right: 18px; bottom: 18px; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  }
+  @media (min-width: 861px) { .float-cta { display: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#" class="logo">결 <span>아트월 복구</span></a>
+    <nav>
+      <a href="#why">왜 결인가</a>
+      <a href="#price">가격</a>
+      <a href="#as">A/S</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#booking" class="btn">예약하기</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">이사 전 원상복구 · 아트월 타공 복구</div>
+      <h1>벽걸이 TV 구멍,<br><em>타일 교체 없이</em><br>감쪽같이 복구합니다</h1>
+      <p class="lead">미대 출신 작업자가 아트월의 색과 대리석 결까지 직접 맞춰 그립니다.<br>타일을 뜯고 다시 붙이는 비용의 일부로 끝내세요.</p>
+      <div class="cta">
+        <a href="#booking" class="btn">사진 올리고 예약하기</a>
+        <a href="#price" class="btn ghost">가격 보기</a>
+      </div>
+      <div class="badges">
+        <span class="badge">🎨 미술 전공 작업자</span>
+        <span class="badge">⏱ 방문 1회, 반나절 시공</span>
+        <span class="badge">🛠 1개월 무상 A/S</span>
+      </div>
+    </div>
+    <div>
+      <div class="ba" data-ba>
+        <div class="layer before">
+          <div class="marble holes"></div>
+          <span class="tag">BEFORE</span>
+        </div>
+        <div class="layer after">
+          <div class="marble"></div>
+          <span class="tag">AFTER</span>
+        </div>
+        <div class="handle"></div>
+        <input type="range" min="0" max="100" value="50" aria-label="전후 비교 슬라이더">
+      </div>
+      <div class="ba-caption">※ 시공 예시 이미지</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="alt compare">
+  <div class="wrap">
+    <div class="eyebrow">비용 비교</div>
+    <h2>구멍 몇 개 때문에 타일을 통째로 바꾸시겠어요?</h2>
+    <p class="muted">이사 나갈 때 TV 브라켓 구멍은 원상복구 대상이 되는 경우가 많습니다. 타일 교체와 부분 복구를 비교해 보세요.</p>
+    <div class="grid-2" style="margin-top:28px">
+      <div class="card">
+        <h3>타일 교체</h3>
+        <div class="price muted">수십만 원 이상</div>
+        <ul>
+          <li>기존 타일 철거 + 새 타일 + 시공비</li>
+          <li>같은 타일 단종 시 아트월 전체 교체 가능성</li>
+          <li>공사 소음·먼지, 하루 이상 소요</li>
+        </ul>
+      </div>
+      <div class="card win">
+        <h3>결 아트월 부분 복구</h3>
+        <div class="price"><span data-cfg-price="BASE_PRICE"></span>부터</div>
+        <ul>
+          <li>구멍만 메우고 색·무늬를 맞춰 마감</li>
+          <li>타일 단종이어도 상관없음</li>
+          <li>방문 1회, 반나절이면 끝</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px">※ 타일 교체 비용은 면적·자재·업체에 따라 크게 다릅니다.</p>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why">
+  <div class="wrap">
+    <div class="eyebrow">왜 결인가</div>
+    <h2>구멍을 메우는 건 누구나 합니다.<br>티 안 나게 하는 건 다릅니다.</h2>
+    <div class="grid-3" style="margin-top:28px">
+      <div class="card">
+        <div class="icon">🎨</div>
+        <h3>현장 조색</h3>
+        <p class="muted">기성 보수제의 정해진 색이 아니라, 우리 집 타일 색을 현장에서 직접 섞어 맞춥니다.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🖌</div>
+        <h3>대리석 결 재현</h3>
+        <p class="muted">대리석 무늬 타일은 결이 끊기면 바로 티가 납니다. 주변 결의 흐름을 이어 붓으로 그립니다.</p>
+      </div>
+      <div class="card">
+        <div class="icon">✨</div>
+        <h3>광택까지 마감</h3>
+        <p class="muted">유광·무광 타일에 맞춰 코팅 광택을 조절해, 비스듬히 봐도 튀지 않게 마감합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- STEPS -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">진행 과정</div>
+    <h2>사진 한 장이면 시작됩니다</h2>
+    <div class="grid-4 steps" style="margin-top:36px">
+      <div class="card"><h3>사진 올리기</h3><p class="muted">구멍 사진과 개수를 올리고 원하는 날짜를 고르세요.</p></div>
+      <div class="card"><h3>견적 확정</h3><p class="muted">사진을 확인하고 확정 견적을 문자로 보내 드립니다.</p></div>
+      <div class="card"><h3>방문 시공</h3><p class="muted">보양 → 충전 → 샌딩 → 조색·결 그리기 → 코팅 순으로 작업합니다.</p></div>
+      <div class="card"><h3>A/S 보장</h3><p class="muted">작업 전후 사진을 보내 드리고, 1개월 무상 A/S를 해 드립니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICE -->
+<section id="price" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">가격</div>
+    <h2>가격 안내</h2>
+    <table class="price-table" style="margin-top:20px">
+      <tr><th>항목</th><th style="text-align:right">가격</th></tr>
+      <tr><td>기본 시공 (작은 구멍 <span data-cfg="BASE_HOLES"></span>개까지)<br><span class="note">TV 브라켓 앵커 구멍 등 지름 약 1cm 이하</span></td><td data-cfg-price="BASE_PRICE"></td></tr>
+      <tr><td>작은 구멍 추가 (1개당)</td><td data-cfg-price="EXTRA_SMALL"></td></tr>
+      <tr><td>큰 구멍 (1개당)<br><span class="note">배선 구멍 등 지름 약 2cm 이상 · 크기에 따라 변동</span></td><td><span data-cfg-price="LARGE_EACH"></span>부터</td></tr>
+    </table>
+    <p class="note" style="margin-top:14px">※ 올려 주신 사진을 보고 확정 견적을 안내해 드립니다. 현장 상태가 사진과 크게 다르면 작업 전에 다시 상의드립니다.<br>※ 출장 가능 지역: <span data-cfg="AREA"></span></p>
+  </div>
+</section>
+
+<!-- A/S -->
+<section id="as">
+  <div class="wrap">
+    <div class="eyebrow">A/S 안내</div>
+    <h2>시공 후 1개월, 무상으로 다시 봐 드립니다</h2>
+    <div class="grid-2 as-box" style="margin-top:24px">
+      <div class="card">
+        <h3>무상 재보수 대상</h3>
+        <ul>
+          <li>보수 부위가 들뜨거나 떨어진 경우</li>
+          <li>보수 부위에 갈라짐이 생긴 경우</li>
+          <li>보수 부위가 꺼진 경우</li>
+        </ul>
+        <p class="muted" style="margin:0">문자로 사진과 함께 요청해 주시면, 확인 후 방문 일정을 잡아 드립니다.</p>
+      </div>
+      <div class="card">
+        <h3>무상 A/S 제외</h3>
+        <ul>
+          <li>충격, 긁힘, 세제 사용 등 사용 중 생긴 손상</li>
+          <li>시공 후 다른 업체나 본인이 손댄 경우</li>
+          <li>시공 부위 외 타일의 문제</li>
+          <li>임대인·관리사무소의 원상복구 인정 여부</li>
+          <li>조명·각도에 따라 보이는 미세한 광택·색감 차이</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">자주 묻는 질문</div>
+    <h2>궁금한 점</h2>
+    <div style="margin-top:20px">
+      <details><summary>복구하면 집주인이 원상복구로 인정해 주나요?</summary>
+        <p>대부분 육안으로 찾기 어려운 수준으로 복구하지만, 인정 여부는 임대인의 판단이라 보장해 드릴 수는 없습니다. 미리 임대인께 부분 보수 예정이라고 말씀해 두시는 걸 권합니다.</p></details>
+      <details><summary>완전히 안 보이게 되나요?</summary>
+        <p>1m 정도 거리에서 눈에 띄지 않는 수준을 목표로 합니다. 아주 가까이서 비스듬히 보면 미세한 광택 차이가 보일 수 있습니다.</p></details>
+      <details><summary>작업 시간은 얼마나 걸리나요?</summary>
+        <p>구멍 개수와 크기에 따라 다르지만 보통 2~3시간입니다. 시공 후 하루 정도는 보수 부위를 만지지 않는 것이 좋습니다.</p></details>
+      <details><summary>예약 취소는 어떻게 하나요?</summary>
+        <p>방문 전날까지 문자로 알려 주세요. 당일 취소는 다음 고객 일정에 영향을 주니 양해 부탁드립니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking" class="booking">
+  <div class="wrap">
+    <div class="eyebrow">예약</div>
+    <h2>사진 올리고 예약하기</h2>
+    <p class="muted">하루 <span data-cfg="SLOT_COUNT"></span>집만 정성껏 작업합니다. 사진을 확인한 뒤 확정 견적과 함께 연락드립니다.</p>
+
+    <form id="booking-form" novalidate>
+      <div class="card">
+        <h3>1. 구멍 사진과 개수</h3>
+        <div class="field">
+          <label>구멍 사진 <span class="req">*</span></label>
+          <div class="upload" id="upload-box">
+            <div class="icon">📷</div>
+            <div><strong>사진 찍기 / 앨범에서 선택</strong></div><div class="hint">여러 장 가능 · 최대 6장</div>
+            <div class="hint">벽 전체 사진 1장 + 구멍 가까이 1장을 올려 주세요. 동전이나 자를 옆에 두고 찍으면 크기 파악에 도움이 됩니다.</div>
+            <input type="file" id="photos" accept="image/*" multiple hidden>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="small">작은 구멍 개수 <span class="req">*</span></label>
+            <div class="stepper"><button type="button" data-step="small:-1" aria-label="줄이기">−</button><input type="number" id="small" min="0" max="99" value="4" inputmode="numeric"><button type="button" data-step="small:1" aria-label="늘리기">+</button></div>
+            <div class="hint">지름 약 1cm 이하 (TV 브라켓 앵커 자리 등)</div>
+          </div>
+          <div class="field">
+            <label for="large">큰 구멍 개수</label>
+            <div class="stepper"><button type="button" data-step="large:-1" aria-label="줄이기">−</button><input type="number" id="large" min="0" max="99" value="0" inputmode="numeric"><button type="button" data-step="large:1" aria-label="늘리기">+</button></div>
+            <div class="hint">지름 약 2cm 이상 (배선 구멍 등)</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="material">아트월 재질</label>
+          <select id="material">
+            <option>잘 모르겠어요</option>
+            <option>포세린 타일 (유광)</option>
+            <option>포세린 타일 (무광)</option>
+            <option>대리석 무늬 타일</option>
+            <option>천연석</option>
+            <option>기타</option>
+          </select>
+        </div>
+        <div class="estimate">
+          <span>예상 견적 <span class="note">(사진 확인 후 확정)</span></span>
+          <strong id="est">-</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. 날짜와 시간</h3>
+        <div class="hint" style="margin:0 0 8px">날짜를 고른 뒤 시간을 선택하세요. 옆으로 밀면 다음 날짜가 보입니다.</div>
+        <div class="dates" id="dates"></div>
+        <div class="times" id="times"></div>
+        <div class="chosen" id="chosen"></div>
+      </div>
+
+      <div class="card">
+        <h3>3. 연락처</h3>
+        <div class="row">
+          <div class="field">
+            <label for="name">이름 <span class="req">*</span></label>
+            <input type="text" id="name" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="phone">휴대폰 번호 <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="010-0000-0000" autocomplete="tel" inputmode="numeric" maxlength="13">
+          </div>
+        </div>
+        <div class="field">
+          <label for="addr">주소 <span class="req">*</span></label>
+          <input type="text" id="addr" placeholder="예) 서울시 OO구 OO동 OO아파트 101동" autocomplete="street-address">
+          <div class="hint">동·호수는 예약 확정 후 문자로 받아도 됩니다.</div>
+        </div>
+        <div class="field">
+          <label for="move">이사(퇴거) 예정일</label>
+          <input type="date" id="move">
+          <div class="hint">이사 날짜가 가까운 분을 우선 조율해 드립니다.</div>
+        </div>
+        <div class="field">
+          <label for="memo">요청사항</label>
+          <textarea id="memo" rows="3" placeholder="주차, 엘리베이터, 빈집 여부 등"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4. 확인</h3>
+        <label class="check"><input type="checkbox" id="agree-privacy">
+          <span><strong>[필수] 개인정보 수집·이용 동의</strong><br><span class="note">수집 항목: 이름, 연락처, 주소, 사진 · 목적: 견적 및 시공 예약 · 보유 기간: 시공 및 A/S 종료 후 1년</span></span></label>
+        <label class="check"><input type="checkbox" id="agree-terms">
+          <span><strong>[필수] 시공 안내 확인</strong><br><span class="note">임대인의 원상복구 인정 여부는 보장되지 않으며, 미세한 광택·색감 차이가 있을 수 있음을 확인했습니다. A/S는 시공일로부터 1개월입니다.</span></span></label>
+        <label class="check"><input type="checkbox" id="agree-photo">
+          <span>[선택] 전후 사진을 시공 사례로 사용하는 것에 동의합니다. <span class="note">(주소·개인정보는 노출되지 않습니다)</span></span></label>
+        <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <div class="error" id="err"></div>
+        <button type="submit" class="btn" style="width:100%; margin-top:14px">예약 신청하기</button>
+        <p class="note" style="text-align:center; margin:10px 0 0">신청 후 사진을 확인하고 확정 견적을 문자로 보내 드립니다. 확정 전에는 비용이 발생하지 않습니다.</p>
+      </div>
+    </form>
+
+    <div class="card done" id="done">
+      <div class="icon">✅</div>
+      <h3>예약 신청이 접수되었습니다</h3>
+      <p class="muted" id="done-msg"></p>
+      <button class="btn ghost" type="button" onclick="location.reload()">처음으로</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <strong>결 아트월 복구</strong><br>
+    사업자등록번호 782-42-01440 · 문의 <a href="tel:010-3967-9185">010-3967-9185</a><br>
+    출장 지역: <span data-cfg="AREA"></span><br>
+    <span class="note">© 2026 결 아트월 복구</span>
+  </div>
+</footer>
+
+
+<script>
+/* ===== 설정: 여기만 바꾸면 됩니다 ===== */
+const CONFIG = {
+  OPEN_FROM: '2026-12-28',      // 이 날짜 전까지는 전부 "마감"으로 표시
+  SLOTS: ['09:00', '13:00'],    // 숙달 후 '16:00' 추가
+  DAYS_SHOWN: 21,               // 달력에 보여줄 날짜 수
+  CLOSED_WEEKDAYS: [],          // 휴무 요일 (0=일, 6=토). 예: [0]
+  BASE_PRICE: 200000,           // 기본 시공비
+  BASE_HOLES: 4,                // 기본에 포함되는 작은 구멍 수
+  EXTRA_SMALL: 15000,           // 작은 구멍 추가 1개당
+  LARGE_EACH: 50000,            // 큰 구멍 1개당 (~부터)
+  AREA: '서울 · 경기',
+  STORAGE_KEY: 'artwall_bookings_v1',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyBkghvv0-M0NSjDWzLhIwgmN72cp3Axt9BuqEGa5V4IiW2A7MZRMrTh6xeCbGNDSzBBA/exec',               // 구글 Apps Script 웹 앱 주소 (비우면 로컬 테스트 모드)
+};
+/* ===================================== */
+
+const won = n => n.toLocaleString('ko-KR') + '원';
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+// fill config-driven text
+document.querySelectorAll('[data-cfg]').forEach(el => {
+  const k = el.dataset.cfg;
+  el.textContent = k === 'SLOT_COUNT' ? CONFIG.SLOTS.length : CONFIG[k];
+});
+document.querySelectorAll('[data-cfg-price]').forEach(el => el.textContent = won(CONFIG[el.dataset.cfgPrice]));
+
+// ---------- before/after sliders ----------
+function initBA(root) {
+  const range = root.querySelector('input[type=range]');
+  const after = root.querySelector('.after');
+  const handle = root.querySelector('.handle');
+  const set = v => { after.style.clipPath = `inset(0 0 0 ${v}%)`; handle.style.left = v + '%'; };
+  range.addEventListener('input', e => set(e.target.value));
+  set(range.value);
+}
+
+document.querySelectorAll('[data-ba]').forEach(initBA);
+
+// ---------- storage ----------
+// SCRIPT_URL이 비어 있으면 이 브라우저에만 저장(로컬 테스트), 있으면 구글 시트로 접수
+const load = () => { try { return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY)) || []; } catch { return []; } };
+const save = list => localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(list));
+let taken = new Set();
+async function loadTaken() {
+  if (!CONFIG.SCRIPT_URL) { taken = new Set(load().map(b => b.date + ' ' + b.time)); return; }
+  try {
+    const j = await (await fetch(CONFIG.SCRIPT_URL)).json();
+    if (j.ok) taken = new Set(j.taken);
+  } catch (e) { console.warn('예약 현황을 불러오지 못했습니다', e); }
+}
+async function submitBooking(booking) {
+  if (!CONFIG.SCRIPT_URL) {
+    const list = load();
+    if (list.some(b => b.date === booking.date && b.time === booking.time)) return { ok: false, error: 'slot_taken' };
+    list.push(booking);
+    try { save(list); } catch { return { ok: false, error: 'too_big' }; }
+    return { ok: true };
+  }
+  const res = await fetch(CONFIG.SCRIPT_URL, { method: 'POST', body: JSON.stringify(booking) });
+  return res.json();
+}
+
+// ---------- estimate ----------
+const smallEl = document.getElementById('small');
+const largeEl = document.getElementById('large');
+function estimate() {
+  const s = Math.max(0, parseInt(smallEl.value) || 0);
+  const l = Math.max(0, parseInt(largeEl.value) || 0);
+  if (s + l === 0) return 0;
+  return CONFIG.BASE_PRICE + Math.max(0, s - CONFIG.BASE_HOLES) * CONFIG.EXTRA_SMALL + l * CONFIG.LARGE_EACH;
+}
+function renderEst() {
+  const e = estimate();
+  document.getElementById('est').textContent = e ? won(e) + (+largeEl.value > 0 ? '~' : '') : '-';
+}
+[smallEl, largeEl].forEach(el => el.addEventListener('input', renderEst));
+renderEst();
+document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+  const [id, d] = b.dataset.step.split(':');
+  const el = document.getElementById(id);
+  el.value = Math.min(99, Math.max(0, (parseInt(el.value) || 0) + +d));
+  el.dispatchEvent(new Event('input'));
+}));
+document.getElementById('phone').addEventListener('input', e => {
+  const v = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = v.length < 4 ? v : v.length < 8 ? `${v.slice(0, 3)}-${v.slice(3)}` : `${v.slice(0, 3)}-${v.slice(3, v.length - 4)}-${v.slice(-4)}`;
+});
+
+// ---------- photos ----------
+const photos = []; // data URLs (resized)
+const fileInput = document.getElementById('photos');
+document.getElementById('upload-box').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async () => {
+  for (const f of fileInput.files) {
+    if (photos.length >= 6) break;
+    photos.push(await resize(f, 900));
+  }
+  fileInput.value = '';
+  renderThumbs();
+});
+function resize(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      res(c.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+function renderThumbs() {
+  const box = document.getElementById('thumbs');
+  box.innerHTML = '';
+  photos.forEach((p, i) => {
+    const t = document.createElement('div');
+    t.className = 't';
+    t.innerHTML = `<img src="${p}" alt="업로드 사진 ${i + 1}"><button type="button" aria-label="삭제">✕</button>`;
+    t.querySelector('button').onclick = () => { photos.splice(i, 1); renderThumbs(); };
+    box.appendChild(t);
+  });
+}
+
+// ---------- calendar ----------
+let chosen = null;   // {date, time}
+let pickedDate = null;
+function days() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = new Date(today);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // this week's Monday
+  const openFrom = new Date(CONFIG.OPEN_FROM + 'T00:00:00');
+  const total = CONFIG.DAYS_SHOWN + Math.round((today - start) / 864e5);
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if (d < today) continue; // 지난 날짜는 숨김
+    const key = ymd(d);
+    const closed = d < openFrom || CONFIG.CLOSED_WEEKDAYS.includes(d.getDay());
+    const free = CONFIG.SLOTS.filter(t => !closed && !taken.has(key + ' ' + t));
+    out.push({ d, key, free });
+  }
+  return out;
+}
+function renderCal() {
+  const list = days();
+  if (!pickedDate || !list.some(x => x.key === pickedDate && x.free.length)) {
+    const first = list.find(x => x.free.length); pickedDate = first ? first.key : null;
+  }
+  const strip = document.getElementById('dates');
+  const keepScroll = strip.scrollLeft;
+  strip.innerHTML = '';
+  list.forEach(x => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'date' + (x.d.getDay() === 0 ? ' sun' : x.d.getDay() === 6 ? ' sat' : '') + (x.key === pickedDate ? ' sel' : '');
+    b.disabled = !x.free.length;
+    b.innerHTML = `<span class="w">${WD[x.d.getDay()]}</span><span class="d">${x.d.getMonth() + 1}/${x.d.getDate()}</span><span class="st">${x.free.length ? '가능' : '마감'}</span>`;
+    b.onclick = () => { pickedDate = x.key; if (chosen && chosen.date !== x.key) chosen = null; renderCal(); };
+    strip.appendChild(b);
+  });
+  strip.scrollLeft = keepScroll;
+  if (!keepScroll && pickedDate) { const sel = strip.querySelector('.sel'); if (sel) strip.scrollLeft = sel.offsetLeft - strip.offsetLeft - 8; }
+
+  const times = document.getElementById('times');
+  times.innerHTML = '';
+  const day = list.find(x => x.key === pickedDate);
+  CONFIG.SLOTS.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'time';
+    const ok = day && day.free.includes(t);
+    b.disabled = !ok;
+    const h = +t.slice(0, 2);
+    b.innerHTML = `${h < 12 ? '오전' : '오후'} ${h > 12 ? h - 12 : h}시<small>${ok ? '예약 가능' : '마감'}</small>`;
+    if (chosen && chosen.date === pickedDate && chosen.time === t) b.classList.add('sel');
+    b.onclick = () => { chosen = { date: pickedDate, time: t }; renderCal(); };
+    times.appendChild(b);
+  });
+  document.getElementById('chosen').textContent = chosen ? `선택: ${fmtDate(chosen.date)} ${chosen.time}` : '';
+}
+const fmtDate = s => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`; };
+renderCal();
+loadTaken().then(renderCal);
+
+// ---------- submit ----------
+const $ = id => document.getElementById(id);
+$('booking-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = msg => { $('err').textContent = msg; $('err').style.display = 'block'; };
+  $('err').style.display = 'none';
+  const s = parseInt(smallEl.value) || 0, l = parseInt(largeEl.value) || 0;
+  if (!photos.length) return err('구멍 사진을 1장 이상 올려 주세요.');
+  if (s + l <= 0) return err('구멍 개수를 입력해 주세요.');
+  if (!chosen) return err('날짜와 시간을 선택해 주세요.');
+  if (!$('name').value.trim()) return err('이름을 입력해 주세요.');
+  if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test($('phone').value.trim())) return err('휴대폰 번호를 확인해 주세요.');
+  if (!$('addr').value.trim()) return err('주소를 입력해 주세요.');
+  if (!$('agree-privacy').checked || !$('agree-terms').checked) return err('필수 항목에 동의해 주세요.');
+
+  const booking = {
+    id: Date.now(), createdAt: new Date().toISOString(),
+    date: chosen.date, time: chosen.time,
+    name: $('name').value.trim(), phone: $('phone').value.trim(), addr: $('addr').value.trim(),
+    move: $('move').value, memo: $('memo').value.trim(), material: $('material').value,
+    small: s, large: l, estimate: estimate(), photoOk: $('agree-photo').checked, photos: photos.slice(),
+    website: $('website').value,
+  };
+  const btn = $('booking-form').querySelector('button[type=submit]');
+  btn.disabled = true; btn.textContent = '접수 중...';
+  let r;
+  try { r = await submitBooking(booking); }
+  catch { r = { ok: false, error: 'network' }; }
+  btn.disabled = false; btn.textContent = '예약 신청하기';
+  if (!r.ok) {
+    if (r.error === 'slot_taken') {
+      taken.add(chosen.date + ' ' + chosen.time); chosen = null; renderCal();
+      return err('방금 다른 분이 예약한 시간입니다. 다른 시간을 선택해 주세요.');
+    }
+    if (r.error === 'too_big') return err('사진 용량이 너무 큽니다. 사진 수를 줄여 다시 시도해 주세요.');
+    return err('접수 중 문제가 생겼습니다. 잠시 후 다시 시도하시거나 010-3967-9185로 문자 주세요.');
+  }
+
+  $('booking-form').style.display = 'none';
+  $('done').style.display = 'block';
+  $('done-msg').innerHTML = `${booking.name}님, <strong>${fmtDate(booking.date)} ${booking.time}</strong> 예약 신청이 접수되었습니다.<br>
+    사진 확인 후 확정 견적(예상 ${won(booking.estimate)}${l ? '~' : ''})을 <strong>${booking.phone}</strong>로 문자 드리겠습니다. (보통 당일 중)<br>
+    문자에 <strong>"확인"</strong>이라고 답장 주시면 예약이 확정됩니다.`;
+  $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+</script>
+</body>
+</html>
