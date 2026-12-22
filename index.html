@@ -151,6 +151,8 @@
   /* price table */
   .incl { display: inline-block; margin: 2px 0 10px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; font-size: .85rem; }
   .incl-banner { margin-top: 16px; padding: 14px 18px; border-radius: 12px; background: #fff; border: 2px solid var(--accent); color: var(--accent-dark); font-size: 1rem; }
+  .price-table tr.cap td { background: var(--accent-soft); color: var(--accent-dark); }
+  .examples { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px dashed var(--line); font-size: .95rem; }
   .price-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
   .price-table th, .price-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--line); }
   .price-table th { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
@@ -383,8 +385,10 @@
       <tr><th>항목</th><th style="text-align:right">가격</th></tr>
       <tr><td>기본 시공 (구멍 <span data-cfg="BASE_HOLES"></span>개까지)<br><span class="note">TV 브라켓 구멍, 배선 구멍 모두 포함</span></td><td data-cfg-price="BASE_PRICE"></td></tr>
       <tr><td>구멍 추가 (1개당)<br><span class="note">구멍 크기와 상관없이 같은 가격</span></td><td data-cfg-price="EXTRA_SMALL"></td></tr>
+      <tr class="cap"><td><strong>구멍이 아무리 많아도 최대</strong><br><span class="note">아트월 한 면 기준</span></td><td data-cfg-price="MAX_PRICE"></td></tr>
     </table>
-    <p class="note" style="margin-top:14px">※ 지름 5cm 이상의 아주 큰 구멍이나 타일이 깨진 경우는 사진 확인 후 별도 견적입니다.<br>※ 올려 주신 사진을 보고 확정 견적을 안내해 드립니다. 현장 상태가 사진과 크게 다르면 작업 전에 다시 상의드립니다.<br>※ 출장 가능 지역: <span data-cfg="AREA"></span></p>
+    <div class="examples">예시 · 구멍 5개(일반적인 TV 벽) <b>22만 원</b> · 7개 <b>26만 원</b> · 9개 이상 <b>30만 원</b></div>
+    <p class="note" style="margin-top:14px">※ 지름 5cm 이상의 아주 큰 구멍, 타일이 깨진 경우, 아트월이 두 면 이상인 경우는 사진 확인 후 별도 견적입니다.<br>※ 올려 주신 사진을 보고 확정 견적을 안내해 드립니다. 현장 상태가 사진과 크게 다르면 작업 전에 다시 상의드립니다.<br>※ 출장 가능 지역: <span data-cfg="AREA"></span></p>
   </div>
 </section>
 
@@ -560,6 +564,7 @@ const CONFIG = {
   BASE_PRICE: 200000,           // 기본 시공비
   BASE_HOLES: 4,                // 기본에 포함되는 작은 구멍 수
   EXTRA_SMALL: 20000,           // 구멍 추가 1개당 (크기 무관)
+  MAX_PRICE: 300000,            // 아트월 한 면 최대 금액
   AREA: '서울 · 경기',
   STORAGE_KEY: 'artwall_bookings_v1',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyBkghvv0-M0NSjDWzLhIwgmN72cp3Axt9BuqEGa5V4IiW2A7MZRMrTh6xeCbGNDSzBBA/exec',               // 구글 Apps Script 웹 앱 주소 (비우면 로컬 테스트 모드)
@@ -620,7 +625,7 @@ const largeEl = document.getElementById('large');
 function estimate() {
   const s = Math.max(0, parseInt(smallEl.value) || 0);
   if (s === 0) return 0;
-  return CONFIG.BASE_PRICE + Math.max(0, s - CONFIG.BASE_HOLES) * CONFIG.EXTRA_SMALL;
+  return Math.min(CONFIG.MAX_PRICE, CONFIG.BASE_PRICE + Math.max(0, s - CONFIG.BASE_HOLES) * CONFIG.EXTRA_SMALL);
 }
 function renderEst() {
   const e = estimate();
