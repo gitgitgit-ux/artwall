@@ -381,11 +381,10 @@
     <div class="incl-banner">✅ 출장비·자재비 <strong>모두 포함</strong>된 가격입니다. 추가 비용 없이 아래 금액만 받습니다.</div>
     <table class="price-table" style="margin-top:16px">
       <tr><th>항목</th><th style="text-align:right">가격</th></tr>
-      <tr><td>기본 시공 (작은 구멍 <span data-cfg="BASE_HOLES"></span>개까지)<br><span class="note">TV 브라켓 앵커 구멍 등 지름 약 1cm 이하</span></td><td data-cfg-price="BASE_PRICE"></td></tr>
-      <tr><td>작은 구멍 추가 (1개당)</td><td data-cfg-price="EXTRA_SMALL"></td></tr>
-      <tr><td>큰 구멍 (1개당)<br><span class="note">배선 구멍 등 지름 약 2cm 이상 · 크기에 따라 변동</span></td><td><span data-cfg-price="LARGE_EACH"></span>부터</td></tr>
+      <tr><td>기본 시공 (구멍 <span data-cfg="BASE_HOLES"></span>개까지)<br><span class="note">TV 브라켓 구멍, 배선 구멍 모두 포함</span></td><td data-cfg-price="BASE_PRICE"></td></tr>
+      <tr><td>구멍 추가 (1개당)<br><span class="note">구멍 크기와 상관없이 같은 가격</span></td><td data-cfg-price="EXTRA_SMALL"></td></tr>
     </table>
-    <p class="note" style="margin-top:14px">※ 올려 주신 사진을 보고 확정 견적을 안내해 드립니다. 현장 상태가 사진과 크게 다르면 작업 전에 다시 상의드립니다.<br>※ 출장 가능 지역: <span data-cfg="AREA"></span></p>
+    <p class="note" style="margin-top:14px">※ 지름 5cm 이상의 아주 큰 구멍이나 타일이 깨진 경우는 사진 확인 후 별도 견적입니다.<br>※ 올려 주신 사진을 보고 확정 견적을 안내해 드립니다. 현장 상태가 사진과 크게 다르면 작업 전에 다시 상의드립니다.<br>※ 출장 가능 지역: <span data-cfg="AREA"></span></p>
   </div>
 </section>
 
@@ -456,17 +455,13 @@
           </div>
           <div class="thumbs" id="thumbs"></div>
         </div>
-        <div class="row">
-          <div class="field">
-            <label for="small">작은 구멍 개수 <span class="req">*</span></label>
-            <div class="stepper"><button type="button" data-step="small:-1" aria-label="줄이기">−</button><input type="number" id="small" min="0" max="99" value="4" inputmode="numeric"><button type="button" data-step="small:1" aria-label="늘리기">+</button></div>
-            <div class="hint">지름 약 1cm 이하 (TV 브라켓 앵커 자리 등)</div>
-          </div>
-          <div class="field">
-            <label for="large">큰 구멍 개수</label>
-            <div class="stepper"><button type="button" data-step="large:-1" aria-label="줄이기">−</button><input type="number" id="large" min="0" max="99" value="0" inputmode="numeric"><button type="button" data-step="large:1" aria-label="늘리기">+</button></div>
-            <div class="hint">지름 약 2cm 이상 (배선 구멍 등)</div>
-          </div>
+        <div class="field">
+          <label for="small">구멍 개수 <span class="req">*</span></label>
+          <div class="stepper"><button type="button" data-step="small:-1" aria-label="줄이기">−</button><input type="number" id="small" min="0" max="99" value="4" inputmode="numeric"><button type="button" data-step="small:1" aria-label="늘리기">+</button></div>
+          <div class="hint">TV 브라켓 구멍, 배선 구멍 모두 합쳐서 세어 주세요. 크기는 상관없어요.</div>
+        </div>
+        <div class="field">
+          <label class="check" style="margin:0"><input type="checkbox" id="large"><span>지름 5cm 이상 아주 큰 구멍이나 깨진 타일이 있어요 <span class="note">(사진 확인 후 별도 견적)</span></span></label>
         </div>
         <div class="field">
           <label for="material">아트월 재질</label>
@@ -564,8 +559,7 @@ const CONFIG = {
   CLOSED_WEEKDAYS: [],          // 휴무 요일 (0=일, 6=토). 예: [0]
   BASE_PRICE: 200000,           // 기본 시공비
   BASE_HOLES: 4,                // 기본에 포함되는 작은 구멍 수
-  EXTRA_SMALL: 20000,           // 작은 구멍 추가 1개당
-  LARGE_EACH: 50000,            // 큰 구멍 1개당 (~부터)
+  EXTRA_SMALL: 20000,           // 구멍 추가 1개당 (크기 무관)
   AREA: '서울 · 경기',
   STORAGE_KEY: 'artwall_bookings_v1',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyBkghvv0-M0NSjDWzLhIwgmN72cp3Axt9BuqEGa5V4IiW2A7MZRMrTh6xeCbGNDSzBBA/exec',               // 구글 Apps Script 웹 앱 주소 (비우면 로컬 테스트 모드)
@@ -625,15 +619,15 @@ const smallEl = document.getElementById('small');
 const largeEl = document.getElementById('large');
 function estimate() {
   const s = Math.max(0, parseInt(smallEl.value) || 0);
-  const l = Math.max(0, parseInt(largeEl.value) || 0);
-  if (s + l === 0) return 0;
-  return CONFIG.BASE_PRICE + Math.max(0, s - CONFIG.BASE_HOLES) * CONFIG.EXTRA_SMALL + l * CONFIG.LARGE_EACH;
+  if (s === 0) return 0;
+  return CONFIG.BASE_PRICE + Math.max(0, s - CONFIG.BASE_HOLES) * CONFIG.EXTRA_SMALL;
 }
 function renderEst() {
   const e = estimate();
-  document.getElementById('est').textContent = e ? won(e) + (+largeEl.value > 0 ? '~' : '') : '-';
+  document.getElementById('est').textContent = e ? won(e) + (largeEl.checked ? '~' : '') : '-';
 }
-[smallEl, largeEl].forEach(el => el.addEventListener('input', renderEst));
+smallEl.addEventListener('input', renderEst);
+largeEl.addEventListener('change', renderEst);
 renderEst();
 document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
   const [id, d] = b.dataset.step.split(':');
@@ -751,9 +745,9 @@ $('booking-form').addEventListener('submit', async e => {
   e.preventDefault();
   const err = msg => { $('err').textContent = msg; $('err').style.display = 'block'; };
   $('err').style.display = 'none';
-  const s = parseInt(smallEl.value) || 0, l = parseInt(largeEl.value) || 0;
+  const s = parseInt(smallEl.value) || 0, l = largeEl.checked ? 1 : 0;
   if (!photos.length) return err('구멍 사진을 1장 이상 올려 주세요.');
-  if (s + l <= 0) return err('구멍 개수를 입력해 주세요.');
+  if (s <= 0) return err('구멍 개수를 입력해 주세요.');
   if (!chosen) return err('날짜와 시간을 선택해 주세요.');
   if (!$('name').value.trim()) return err('이름을 입력해 주세요.');
   if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test($('phone').value.trim())) return err('휴대폰 번호를 확인해 주세요.');
