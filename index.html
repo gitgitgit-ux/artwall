@@ -149,6 +149,8 @@
   @media (max-width: 860px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
 
   /* price table */
+  .incl { display: inline-block; margin: 2px 0 10px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; font-size: .85rem; }
+  .incl-banner { margin-top: 16px; padding: 14px 18px; border-radius: 12px; background: #fff; border: 2px solid var(--accent); color: var(--accent-dark); font-size: 1rem; }
   .price-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
   .price-table th, .price-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--line); }
   .price-table th { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
@@ -279,6 +281,7 @@
         <span class="badge">🎨 미술 전공 작업자</span>
         <span class="badge">⏱ 방문 1회, 반나절 시공</span>
         <span class="badge">🛠 1개월 무상 A/S</span>
+        <span class="badge">💰 출장비·자재비 포함</span>
       </div>
     </div>
     <div>
@@ -318,6 +321,7 @@
       <div class="card win">
         <h3>결 아트월 부분 복구</h3>
         <div class="price"><span data-cfg-price="BASE_PRICE"></span>부터</div>
+        <div class="incl">출장비·자재비 포함</div>
         <ul>
           <li>구멍만 메우고 색·무늬를 맞춰 마감</li>
           <li>타일 단종이어도 상관없음</li>
@@ -374,7 +378,8 @@
   <div class="wrap">
     <div class="eyebrow">가격</div>
     <h2>가격 안내</h2>
-    <table class="price-table" style="margin-top:20px">
+    <div class="incl-banner">✅ 출장비·자재비 <strong>모두 포함</strong>된 가격입니다. 추가 비용 없이 아래 금액만 받습니다.</div>
+    <table class="price-table" style="margin-top:16px">
       <tr><th>항목</th><th style="text-align:right">가격</th></tr>
       <tr><td>기본 시공 (작은 구멍 <span data-cfg="BASE_HOLES"></span>개까지)<br><span class="note">TV 브라켓 앵커 구멍 등 지름 약 1cm 이하</span></td><td data-cfg-price="BASE_PRICE"></td></tr>
       <tr><td>작은 구멍 추가 (1개당)</td><td data-cfg-price="EXTRA_SMALL"></td></tr>
@@ -559,7 +564,7 @@ const CONFIG = {
   CLOSED_WEEKDAYS: [],          // 휴무 요일 (0=일, 6=토). 예: [0]
   BASE_PRICE: 200000,           // 기본 시공비
   BASE_HOLES: 4,                // 기본에 포함되는 작은 구멍 수
-  EXTRA_SMALL: 15000,           // 작은 구멍 추가 1개당
+  EXTRA_SMALL: 20000,           // 작은 구멍 추가 1개당
   LARGE_EACH: 50000,            // 큰 구멍 1개당 (~부터)
   AREA: '서울 · 경기',
   STORAGE_KEY: 'artwall_bookings_v1',
