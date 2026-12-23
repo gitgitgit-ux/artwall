@@ -567,7 +567,7 @@
 <script>
 /* ===== 설정: 여기만 바꾸면 됩니다 ===== */
 const CONFIG = {
-  OPEN_FROM: '2026-12-28',      // 이 날짜 전까지는 전부 "마감"으로 표시
+  MIN_DAYS_AHEAD: 7,            // 오늘부터 이 일수가 지나야 예약 가능 (그 전은 "마감", 매일 하루씩 밀림)
   SLOTS: ['09:00', '13:00'],    // 숙달 후 '16:00' 추가
   DAYS_SHOWN: 21,               // 달력에 보여줄 날짜 수
   CLOSED_WEEKDAYS: [],          // 휴무 요일 (0=일, 6=토). 예: [0]
@@ -701,7 +701,7 @@ function days() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const start = new Date(today);
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // this week's Monday
-  const openFrom = new Date(CONFIG.OPEN_FROM + 'T00:00:00');
+  const openFrom = new Date(today); openFrom.setDate(today.getDate() + CONFIG.MIN_DAYS_AHEAD);
   const total = CONFIG.DAYS_SHOWN + Math.round((today - start) / 864e5);
   const out = [];
   for (let i = 0; i < total; i++) {
