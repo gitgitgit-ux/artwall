@@ -541,8 +541,6 @@
           <span><strong>[필수] 개인정보 수집·이용 동의</strong><br><span class="note">수집 항목: 이름, 연락처, 주소, 사진 · 목적: 견적 및 시공 예약 · 보유 기간: 시공 및 A/S 종료 후 1년</span></span></label>
         <label class="check"><input type="checkbox" id="agree-terms">
           <span><strong>[필수] 시공 안내 확인</strong><br><span class="note">임대인의 원상복구 인정 여부는 보장되지 않으며, 미세한 광택·색감 차이가 있을 수 있음을 확인했습니다. A/S는 시공일로부터 1개월입니다.</span></span></label>
-        <label class="check"><input type="checkbox" id="agree-photo">
-          <span>[선택] 전후 사진을 시공 사례로 사용하는 것에 동의합니다. <span class="note">(주소·개인정보는 노출되지 않습니다)</span></span></label>
         <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <div class="error" id="err"></div>
         <button type="submit" class="btn" style="width:100%; margin-top:14px">예약 신청하기</button>
@@ -803,7 +801,7 @@ $('booking-form').addEventListener('submit', async e => {
     date: chosen.date, time: chosen.time,
     name: $('name').value.trim(), phone: $('phone').value.trim(), addr: $('addr').value.trim(),
     move: $('move').value, memo: $('memo').value.trim(), material: $('material').value,
-    small: s, large: l, estimate: estimate(), photoOk: $('agree-photo').checked, photos: photos.slice(),
+    small: s, large: l, estimate: estimate(), photos: photos.slice(),
     website: $('website').value,
   };
   const btn = $('booking-form').querySelector('button[type=submit]');
